@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>TTS - 텍스트 → 음성</title>
+	<style>
+		:root{--bg:#0f172a;--panel:#0b1224;--muted:#94a3b8;--text:#e5e7eb;--primary:#6366f1}
+		*{box-sizing:border-box}
+		body{margin:0;background:linear-gradient(180deg,#0b1023,#0f172a);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+		.wrap{max-width:860px;margin:0 auto;padding:32px 20px}
+		h1{font-size:22px;margin:0 0 12px}
+		.panel{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px}
+		.notice{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);padding:10px 12px;border-radius:10px;margin-bottom:12px;color:#fde68a;font-size:13px}
+		.row{display:flex;gap:8px}
+		textarea{width:100%;min-height:140px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#0b1224;color:var(--text);font-size:16px;line-height:1.5;resize:vertical}
+		select{padding:12px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#0b1224;color:var(--text)}
+		input[type=text]{padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#0b1224;color:var(--text);flex:1}
+		button{padding:12px 16px;border-radius:12px;border:1px solid rgba(99,102,241,.35);background:linear-gradient(180deg,#6366f1,#4f46e5);color:#fff;font-weight:600;cursor:pointer}
+		button[disabled]{opacity:.6;cursor:not-allowed}
+		.meta{font-size:12px;color:var(--muted)}
+		.help{font-size:12px;color:var(--muted);margin-left:8px}
+		.audio{margin-top:14px}
+		.back{display:inline-block;margin-top:16px;color:#c7d2fe;text-decoration:none}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+		<h1>텍스트 → 음성 (TTS)</h1>
+		<div class="panel">
+			{% if no_key %}<div class="notice">OPENAI_API_KEY가 설정되어 있지 않습니다. .env에 키를 추가한 뒤 새로고침하세요.</div>{% endif %}
+			<div class="row" style="margin-bottom:8px">
+				<textarea id="q" placeholder="여러 줄 텍스트를 입력하세요 (줄바꿈 지원)"></textarea>
+			</div>
+			<div class="row" style="margin-bottom:8px; align-items:center">
+				<select id="voice">
+					<option value="alloy">alloy (밸런스)</option>
+					<option value="verse">verse (부드러움)</option>
+					<option value="aria">aria (맑음)</option>
+					<option value="coral">coral (차분)</option>
+					<option value="shimmer">shimmer (밝음)</option>
+					<option value="nova">nova (자연스러움)</option>
+					<option value="fable">fable (따뜻함)</option>
+					<option value="onyx">onyx (깊은 톤)</option>
+				</select>
+				<input id="name" type="text" placeholder="파일명(선택)" />
+				<span class="help">비우면 자동으로 시간 기반 이름이 생성됩니다.</span>
+				<button id="btn" {% if no_key %}disabled{% endif %}>합성</button>
+			</div>
+			<div id="meta" class="meta"></div>
+			<audio id="player" class="audio" controls style="display:none"></audio>
+		</div>
+		<a class="back" href="/">← 돌아가기</a>
+	</div>
+	<script>
+	const q=document.getElementById('q');const voice=document.getElementById('voice');const nameEl=document.getElementById('name');const btn=document.getElementById('btn');const meta=document.getElementById('meta');const player=document.getElementById('player');
+	btn?.addEventListener('click',async()=>{const text=q.value.trim();if(!text)return;btn.disabled=true;btn.textContent='합성 중...';meta.textContent='';player.style.display='none';const url=new URL('/tts',location.origin);url.searchParams.set('text',text);if(voice.value)url.searchParams.set('voice',voice.value);if(nameEl.value)url.searchParams.set('filename',nameEl.value);const r=await fetch(url.toString(),{method:'POST'});btn.disabled=false;btn.textContent='합성';if(!r.ok){meta.textContent='에러: '+await r.text();return;}const j=await r.json();meta.textContent='저장: '+j.saved_path+' · voice: '+j.voice+' · '+j.bytes+' bytes';player.src=j.saved_path.startsWith('/')?j.saved_path:('/'+j.saved_path);player.style.display='block';player.load();player.play();});
+	</script>
+</body>
+</html>

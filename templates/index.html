@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>FastAPI + OpenAI Demo</title>
+	<style>
+		body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 40px; }
+		.container { max-width: 820px; margin: 0 auto; }
+		h1 { font-size: 22px; }
+		.notice { background: #fff3cd; border: 1px solid #ffeeba; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+		form { margin: 16px 0; display: flex; gap: 8px; }
+		input[type="text"] { flex: 1; padding: 10px 12px; font-size: 16px; }
+		button { padding: 10px 16px; font-size: 16px; cursor: pointer; }
+		.answer { white-space: pre-wrap; background: #fafafa; border: 1px solid #eee; padding: 16px; border-radius: 8px; }
+		button[disabled] { opacity: 0.6; cursor: not-allowed; }
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>질문을 입력하면 OpenAI로 답변을 받아옵니다</h1>
+		{% if no_key %}
+		<div class="notice">OPENAI_API_KEY가 설정되어 있지 않습니다. .env에 키를 추가한 뒤 새로고침하세요.</div>
+		{% endif %}
+		<form method="post" action="/ask">
+			<input type="text" name="question" placeholder="질문을 입력하세요" value="{{ question }}" />
+			<button type="submit" {% if no_key %}disabled{% endif %}>질문하기</button>
+		</form>
+		{% if answer %}
+			<h2>답변</h2>
+			<div class="answer">{{ answer }}</div>
+		{% endif %}
+	</div>
+</body>
+</html>

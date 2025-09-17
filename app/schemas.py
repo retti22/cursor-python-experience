@@ -4,13 +4,13 @@ from pydantic import BaseModel, Field
 
 class EmbedRequest(BaseModel):
 	text: str
-	metadata: Optional[dict[str, Any]] = None
+	meta: Optional[dict[str, Any]] = None
 
 
 class EmbedResponse(BaseModel):
 	id: int
 	text: str
-	metadata: Optional[dict[str, Any]] = None
+	meta: Optional[dict[str, Any]] = None
 
 
 class SearchQuery(BaseModel):
@@ -22,7 +22,7 @@ class SearchItem(BaseModel):
 	id: int
 	text: str
 	score: float
-	metadata: Optional[dict[str, Any]] = None
+	meta: Optional[dict[str, Any]] = None
 
 
 class SearchResponse(BaseModel):

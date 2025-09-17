@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>STT - 음성 → 텍스트</title>
+	<style>
+		:root{--bg:#0f172a;--panel:#0b1224;--muted:#94a3b8;--text:#e5e7eb;--primary:#6366f1}
+		*{box-sizing:border-box}
+		body{margin:0;background:linear-gradient(180deg,#0b1023,#0f172a);color:var(--text);font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+		.wrap{max-width:860px;margin:0 auto;padding:32px 20px}
+		h1{font-size:22px;margin:0 0 12px}
+		.panel{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:20px}
+		.notice{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);padding:10px 12px;border-radius:10px;margin-bottom:12px;color:#fde68a;font-size:13px}
+		.back{display:inline-block;margin-top:16px;color:#c7d2fe;text-decoration:none}
+		.result{white-space:pre-wrap;background:#0b1224;border:1px solid rgba(255,255,255,.06);padding:16px;border-radius:12px;margin-top:16px}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+		<h1>음성 → 텍스트 (STT)</h1>
+		<div class="panel">
+			{% if no_key %}<div class="notice">OPENAI_API_KEY가 설정되어 있지 않습니다. .env에 키를 추가한 뒤 새로고침하세요.</div>{% endif %}
+			<form id="f">
+				<input type="file" id="file" accept="audio/*" />
+				<button id="btn" type="submit" {% if no_key %}disabled{% endif %}>변환</button>
+			</form>
+			<div id="out" class="result" style="display:none"></div>
+		</div>
+		<a class="back" href="/">← 돌아가기</a>
+	</div>
+	<script>
+	const f=document.getElementById('f');const file=document.getElementById('file');const btn=document.getElementById('btn');const out=document.getElementById('out');
+	f?.addEventListener('submit',async(e)=>{e.preventDefault();if(!file.files.length)return;btn.disabled=true;btn.textContent='변환 중...';const form=new FormData();form.append('file',file.files[0]);const r=await fetch('/stt',{method:'POST',body:form});btn.disabled=false;btn.textContent='변환';if(!r.ok){out.style.display='block';out.textContent='에러: '+await r.text();return;}const j=await r.json();out.style.display='block';out.textContent=j.text+'\n\n저장: '+j.saved_path;});
+	</script>
+</body>
+</html>

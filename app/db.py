@@ -1,4 +1,5 @@
 from typing import AsyncGenerator
+from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy import text
 
@@ -24,12 +25,15 @@ def get_engine() -> AsyncEngine:
 
 
 def get_session_maker() -> async_sessionmaker[AsyncSession]:
-	assert _Session is not None, "Session maker is not initialized"
+	if _Session is None:
+		raise RuntimeError("Session maker is not initialized. Call init_db() before requesting sessions.")
 	return _Session
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-	Session = get_session_maker()
+	if _Session is None:
+		raise HTTPException(status_code=503, detail="데이터베이스 연결이 비활성화되었습니다 (SKIP_DB=true).")
+	Session = _Session
 	async with Session() as session:
 		yield session
 
@@ -41,7 +45,8 @@ async def init_db(database_url: str) -> None:
 
 
 async def close_db() -> None:
-	global _engine
+	global _engine, _Session
 	if _engine is not None:
 		await _engine.dispose()
 		_engine = None
+	_Session = None

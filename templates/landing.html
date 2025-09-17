@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Demo - 선택하세요</title>
+	<style>
+		:root {
+			--bg: #0f172a;
+			--card: #111827;
+			--muted: #94a3b8;
+			--text: #e5e7eb;
+			--primary: #6366f1;
+			--primary-2: #a78bfa;
+			--ring: rgba(99,102,241,.55);
+		}
+		* { box-sizing: border-box; }
+		body { margin: 0; background: linear-gradient(180deg, #0b1023, #0f172a); color: var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+		.header { padding: 28px 20px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); position: sticky; top: 0; backdrop-filter: blur(8px); background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(15,23,42,.7)); }
+		.wrap { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+		.brand { font-weight: 700; letter-spacing: .5px; font-size: 18px; }
+		.brand span { color: var(--primary-2); }
+		.notice { background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .35); padding: 10px 12px; border-radius: 10px; color: #fde68a; font-size: 13px; }
+		.main { padding: 24px 20px 60px; }
+		.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 1040px; margin: 0 auto; }
+		.card { position: relative; background: radial-gradient(1200px 300px at top left, rgba(99,102,241,.18), transparent 40%), var(--card); border: 1px solid rgba(255,255,255,.06); border-radius: 16px; padding: 20px 18px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 6px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease; outline: none; }
+		.card:hover { transform: translateY(-3px); box-shadow: 0 15px 28px rgba(0,0,0,.35); border-color: rgba(167,139,250,.5); }
+		.card:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+		.card h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+		.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(167,139,250,.2); color: #e9d5ff; font-size: 12px; }
+		.card p { margin: 0; color: var(--muted); line-height: 1.45; font-size: 13px; }
+		.icon { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: rgba(99,102,241,.2); color: #c7d2fe; border: 1px solid rgba(99,102,241,.35); border-radius: 10px; }
+		.cta { margin-top: 2px; font-size: 12px; color: #c7d2fe; display: inline-flex; align-items: center; gap: 6px; opacity: .9; }
+		.cta span { transition: transform .18s ease; }
+		.card:hover .cta span { transform: translateX(3px); }
+	</style>
+</head>
+<body>
+	<header class="header">
+		<div class="wrap">
+			<div class="brand">FastAPI <span>×</span> OpenAI Demo</div>
+			{% if no_key %}<div class="notice">OPENAI_API_KEY 미설정 · .env에 키를 추가하세요</div>{% endif %}
+		</div>
+	</header>
+	<main class="main">
+		<div class="grid">
+			<a class="card" href="/simple" tabindex="0" aria-label="단순 질문/답으로 이동">
+				<h3><span class="icon">💬</span> 단순 질문/답 <span class="badge">/simple</span></h3>
+				<p>한 번 묻고 한 번 답합니다.</p>
+				<div class="cta">바로 사용하기 <span>→</span></div>
+			</a>
+			<a class="card" href="/session" tabindex="0" aria-label="대화 세션으로 이동">
+				<h3><span class="icon">🧠</span> 대화 세션 유지 <span class="badge">/session</span></h3>
+				<p>문맥을 기억하며 이어서 대화합니다.</p>
+				<div class="cta">세션 시작하기 <span>→</span></div>
+			</a>
+			<a class="card" href="/stt-ui" tabindex="0" aria-label="STT로 이동">
+				<h3><span class="icon">🎙️</span> 음성 → 텍스트 (STT) <span class="badge">/stt-ui</span></h3>
+				<p>파일 업로드 후 텍스트로 변환합니다.</p>
+				<div class="cta">파일 업로드 <span>→</span></div>
+			</a>
+			<a class="card" href="/tts-ui" tabindex="0" aria-label="TTS로 이동">
+				<h3><span class="icon">🔊</span> 텍스트 → 음성 (TTS) <span class="badge">/tts-ui</span></h3>
+				<p>텍스트를 음성으로 합성해 저장/재생합니다.</p>
+				<div class="cta">음성 합성 <span>→</span></div>
+			</a>
+		</div>
+	</main>
+</body>
+</html>
